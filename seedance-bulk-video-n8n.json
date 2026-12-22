@@ -1,0 +1,1179 @@
+{
+  "name": "Auto-Generate E-commerce Product Videos in Bulk using Seedance 2.5 API (Google Sheets -> AI Video -> Drive)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Bulk e-commerce product videos with Seedance 2.5\n\nFor store owners and agencies that turn product photos into short videos.\n\n### How it works\n1. Reads image links and prompts from Google Sheets.\n2. Sends each row to the Seedance 2.5 API and saves the task ID.\n3. Checks every 15 seconds until each video is ready.\n4. Saves the video to Google Drive and writes its link back to the Sheet.\n\nFinished rows are skipped. If a run stops, run it again: rows with a task ID resume without a second charge.\n\n### Setup\n1. Create a Sheet tab named `Products` with these headers: `image_url`, `prompt`, `status`, `task_id`, `video_url`, `note`. Fill in the first two. Image links must be public.\n2. Get an API key from [PxRouter](https://pricing.pxrouter.com/?utm_source=n8n&utm_medium=template&utm_campaign=workflow), in the **Seedance 2.5 / 2.6 (doubao-tp)** group. This is the Enterprise Direct official channel: Seedance costs 25%-61% less than official list prices, with per-second billing, no waitlist and low-threshold paid testing. Failed tasks are not charged.\n3. In both API nodes, add a **Bearer Auth** credential with your key.\n4. Connect Google Sheets and Google Drive credentials.\n5. Edit **Set your values**, then run. The first run handles 3 rows.\n\n### Customization\n- Change resolution, ratio, length or rows per run in **Set your values**.\n- Using another compatible API? Change `api_base_url` and `model`.\n- To retry a failed row, clear its `status` and `task_id`.\n",
+        "height": 820,
+        "width": 560
+      },
+      "id": "5b221564-2b1a-56b6-9404-e39487bb2117",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Load product rows\nSet your links and video options here. Finished, failed and incomplete rows are skipped.",
+        "height": 820,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "ea58fc57-cb5b-59c2-993b-792bd9143d54",
+      "name": "Section: load rows",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Submit video tasks\nThe task ID is saved right away, so a stopped run can resume. Submissions are not retried automatically, to avoid double charges.",
+        "height": 820,
+        "width": 880,
+        "color": 7
+      },
+      "id": "1c48d5f0-4a83-59ba-95c6-4db57e67f411",
+      "name": "Section: submit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Wait for each video\nChecks all tasks together. Slow tasks go back to the wait step until the check limit.",
+        "height": 820,
+        "width": 1060,
+        "color": 7
+      },
+      "id": "dbe88cab-bb11-5a33-936f-8adb0f7d4927",
+      "name": "Section: wait",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Save and write back\nVideo links from the API expire, so each file is copied to Drive. Errors are written to the row.",
+        "height": 820,
+        "width": 880,
+        "color": 7
+      },
+      "id": "12496328-5bb6-5f0a-974c-9af592b7a911",
+      "name": "Section: save",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fee9257b-72de-59da-b00d-35c9b7961106",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d620b0fa-4728-5303-bd0a-05669acdada1",
+              "name": "google_sheet_url",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "cfc7c60b-0e93-526e-9643-d521d25cd45f",
+              "name": "sheet_tab",
+              "value": "Products",
+              "type": "string"
+            },
+            {
+              "id": "789a330f-afb1-5743-af38-40c9f46bc79c",
+              "name": "drive_folder_url",
+              "value": "https://drive.google.com/drive/folders/YOUR_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "7ccc4f17-48be-5e6b-affb-8efa51e54f21",
+              "name": "api_base_url",
+              "value": "https://pxrouter.com",
+              "type": "string"
+            },
+            {
+              "id": "6798351d-0444-5e37-82f7-62bfd65828dc",
+              "name": "model",
+              "value": "doubao-seedance-2.5-tp",
+              "type": "string"
+            },
+            {
+              "id": "b9544ce6-24dd-5871-9dc4-c04e26a12a08",
+              "name": "resolution",
+              "value": "480p",
+              "type": "string"
+            },
+            {
+              "id": "f0939ec5-840c-53f6-b843-4973c81a3f32",
+              "name": "ratio",
+              "value": "adaptive",
+              "type": "string"
+            },
+            {
+              "id": "0f629842-151f-50ba-9546-0292d2702b19",
+              "name": "duration_seconds",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "f51e5457-d356-58b2-af31-caff77e1948e",
+              "name": "generate_audio",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "af68d004-0c35-5f75-b380-868b59056eac",
+              "name": "max_rows_per_run",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "ff5566c5-0c8c-5506-8b7d-2d9a0580586d",
+              "name": "seconds_between_checks",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "5e89b2aa-5add-5afa-885f-dfb36e1ca705",
+              "name": "max_checks",
+              "value": 80,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "434d7e77-362a-531e-a1f7-6a94f43d35d8",
+      "name": "Set your values",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.google_sheet_url }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.sheet_tab }}",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "3adfd836-da29-5479-b1d9-214152fbc05e",
+      "name": "Read product rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c2c0518f-7b58-58c7-b7f9-23edea76b49a",
+              "leftValue": "={{ String($json.image_url ?? '').trim() }}",
+              "rightValue": "http",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "6eedc868-3d77-5ad1-b618-ccdca95d0ec1",
+              "leftValue": "={{ String($json.prompt ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b443df54-9a09-5fa1-8848-8cbf9ab98d7a",
+              "leftValue": "={{ ['done', 'failed', 'submit_error'].includes(String($json.status ?? '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f7f4133d-07cf-550e-9af9-12bc01402979",
+      "name": "Keep unfinished rows",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ $('Set your values').first().json.max_rows_per_run }}"
+      },
+      "id": "ff9e6b9c-bb42-50c2-98ff-7762f6f36cdd",
+      "name": "Limit rows per run",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        880,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "233b38a6-9c62-5504-8d3d-99c361f751fd",
+              "leftValue": "={{ String($json.task_id ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "36f8f9d9-b0da-56d3-99c8-baf40fbc896c",
+      "name": "Already submitted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1100,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set your values').first().json.api_base_url.replace(/\\/+$/, '') }}/api/v3/contents/generations/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Set your values').first().json.model,\n  content: [\n    { type: 'text', text: String($json.prompt).trim() },\n    { type: 'image_url', role: 'first_frame', image_url: { url: String($json.image_url).trim() } }\n  ],\n  resolution: $('Set your values').first().json.resolution,\n  ratio: $('Set your values').first().json.ratio,\n  duration: $('Set your values').first().json.duration_seconds,\n  generate_audio: $('Set your values').first().json.generate_audio\n}) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "a647522a-1eb2-5de7-b74d-ed8403eed411",
+      "name": "Submit video task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        300
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43c7afe9-79c6-50ee-8d13-cf3050331792",
+              "name": "row_number",
+              "value": "={{ $('Limit rows per run').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "0ad08acd-e690-5dd8-a248-d201255cf758",
+              "name": "status",
+              "value": "submitted",
+              "type": "string"
+            },
+            {
+              "id": "76eec9c3-6ebd-5e20-86b2-2d75fb59d2a5",
+              "name": "task_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "37f1dcd6-4d48-5771-990b-6f66e0e00f7b",
+              "name": "video_url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "2268cded-6b3e-5ef3-ae99-b3c1e2d9e5de",
+              "name": "note",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6cf442d0-f02b-5af3-ad40-838672266635",
+      "name": "Prepare task ID row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.google_sheet_url }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.sheet_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "id": "b5d1c735-e08f-5e0f-8d8a-d00ee1f12a0f",
+      "name": "Save task ID",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb07b180-b683-50cf-9fbf-e85c54413afc",
+              "name": "row_number",
+              "value": "={{ $('Limit rows per run').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "bdb6ef64-acfb-5a2b-80a6-40eed034a476",
+              "name": "status",
+              "value": "submit_error",
+              "type": "string"
+            },
+            {
+              "id": "abcab884-46ac-5fa1-aec3-c7cc2f5f8e5e",
+              "name": "note",
+              "value": "={{ ((m) => m.match(/message[\\\\\":\\s]+([^\\\\\"]+)/)?.[1] ?? m)(String($json.error?.message ?? $json.error ?? 'Unknown error')).slice(0, 400) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7f901d12-716f-5d02-a033-be2640fc8486",
+      "name": "Prepare submit error row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.google_sheet_url }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.sheet_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "id": "d3901cd0-09a8-5c19-9b5c-36ecad43a2a6",
+      "name": "Save submit error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6287e1bc-2460-5157-b36d-6a6502e67e2b",
+              "name": "row_number",
+              "value": "={{ $json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "903677f4-6e48-5999-b8bd-170418360f88",
+              "name": "task_id",
+              "value": "={{ $json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8c12a662-2c38-505f-ab1e-e4ae05dbdee2",
+              "name": "checks",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7c42352c-7b0e-598a-b7bd-467b32f8fdfd",
+      "name": "Start checking",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1980,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "unit": "seconds",
+        "amount": "={{ $('Set your values').first().json.seconds_between_checks }}"
+      },
+      "id": "1ed221b5-da2b-5426-b3bf-48b2b4e768db",
+      "name": "Wait before checking",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        500
+      ],
+      "webhookId": "964765f4-f635-5c8c-b6a8-6c6b268a3a2e"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Set your values').first().json.api_base_url.replace(/\\/+$/, '') }}/api/v3/contents/generations/tasks/{{ $json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "fd635fd4-2c24-544b-b9bb-748a2ea53eb6",
+      "name": "Check task status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        500
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "134c873a-ff72-53ed-aa0f-9f7c6cf5b5b6",
+              "name": "row_number",
+              "value": "={{ $('Wait before checking').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "525e1005-976a-5243-8fa6-95345ba4d5fd",
+              "name": "task_id",
+              "value": "={{ $('Wait before checking').item.json.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "bb269112-3bcf-52c2-96ae-1537bafee355",
+              "name": "checks",
+              "value": "={{ $('Wait before checking').item.json.checks + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "5c76360b-6c95-5712-aae8-6d3f4c541dc8",
+              "name": "result",
+              "value": "={{ $json.status === 'succeeded' && $json.content?.video_url ? 'ready' : ['succeeded', 'failed', 'cancelled', 'expired'].includes($json.status) ? 'failed' : $('Wait before checking').item.json.checks + 1 >= $('Set your values').first().json.max_checks ? 'timeout' : 'generating' }}",
+              "type": "string"
+            },
+            {
+              "id": "72301bd3-9ab8-5106-840e-627b40e550d6",
+              "name": "source_url",
+              "value": "={{ $json.content?.video_url ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "d80bfe15-d1e7-5132-9d07-6b0c8fe51eed",
+              "name": "note",
+              "value": "={{ $json.error ? ((m) => m.match(/message[\\\\\":\\s]+([^\\\\\"]+)/)?.[1] ?? m)(String($json.error?.message ?? $json.error ?? 'Unknown error')).slice(0, 400) : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e71110a-2461-560e-9cb2-55047bc3d762",
+      "name": "Read task result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2640,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "118eabdf-ebbb-55fb-bb52-f572b1bf962c",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "ready",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d19710b1-be85-5a36-9be8-ff5cd7d48e30",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "generating",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Still generating"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Failed or timed out"
+        }
+      },
+      "id": "788215be-07b8-50ff-883c-8ed0ab4bb474",
+      "name": "Route by result",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2860,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.source_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 300000
+        }
+      },
+      "id": "8d3ef751-3d0c-5a9a-b51f-c3878b4ed764",
+      "name": "Download video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3080,
+        180
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "name": "={{ 'seedance-row-' + $('Read task result').item.json.row_number + '-' + $('Read task result').item.json.task_id + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.drive_folder_url }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "e62797b3-696f-5325-9b90-1a103cae0249",
+      "name": "Upload to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3300,
+        180
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52a07eb5-4d23-5def-b7c9-f263b28f014c",
+              "name": "row_number",
+              "value": "={{ $('Read task result').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "50b1a86c-dba0-5142-b977-9f633c894afd",
+              "name": "status",
+              "value": "done",
+              "type": "string"
+            },
+            {
+              "id": "1208cf6d-bf26-5620-ad59-0dc67db5fc8f",
+              "name": "video_url",
+              "value": "={{ 'https://drive.google.com/file/d/' + $json.id + '/view' }}",
+              "type": "string"
+            },
+            {
+              "id": "12a0dbf0-2e2a-5c77-9d71-f928eb118790",
+              "name": "note",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aa8f8758-cd02-5dcf-911e-9a6160458bbe",
+      "name": "Prepare finished row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea3e4d1b-b7bb-54e3-8428-90144c427ec2",
+              "name": "row_number",
+              "value": "={{ $('Read task result').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "104b737d-cebd-5a89-b641-05e866ea6da7",
+              "name": "status",
+              "value": "upload_failed",
+              "type": "string"
+            },
+            {
+              "id": "cf78552f-e6ac-5323-83a8-1e3bc2dcd597",
+              "name": "video_url",
+              "value": "={{ $('Read task result').item.json.source_url }}",
+              "type": "string"
+            },
+            {
+              "id": "6116b21d-c6e7-5ff2-9b0d-f7683a3395a6",
+              "name": "note",
+              "value": "={{ 'Not saved to Drive, temporary link only: ' + ((m) => m.match(/message[\\\\\":\\s]+([^\\\\\"]+)/)?.[1] ?? m)(String($json.error?.message ?? $json.error ?? 'Unknown error')).slice(0, 400) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7547fc3b-f26d-5439-a5e3-579a57b13f0b",
+      "name": "Prepare temporary link row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3520,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "602955b6-f73f-5e29-94ca-6890a944fc92",
+              "name": "row_number",
+              "value": "={{ $json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "9db28111-50ea-5920-8d14-2695f5be23b4",
+              "name": "status",
+              "value": "={{ $json.result === 'timeout' ? 'submitted' : 'failed' }}",
+              "type": "string"
+            },
+            {
+              "id": "2eac1503-2de2-5f1a-abd5-45ad7969ae74",
+              "name": "note",
+              "value": "={{ $json.result === 'timeout' ? ('Still generating. Run the workflow again to resume. ' + $json.note).trim() : ($json.note || 'Generation failed') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9feead8f-4771-5687-b228-5a9ca44bf411",
+      "name": "Prepare stopped row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3080,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.google_sheet_url }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set your values').first().json.sheet_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "id": "6987cd18-ff73-5e98-8ecf-654f7e69cd1b",
+      "name": "Write result to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3740,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Set your values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set your values": {
+      "main": [
+        [
+          {
+            "node": "Read product rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read product rows": {
+      "main": [
+        [
+          {
+            "node": "Keep unfinished rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep unfinished rows": {
+      "main": [
+        [
+          {
+            "node": "Limit rows per run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit rows per run": {
+      "main": [
+        [
+          {
+            "node": "Already submitted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already submitted?": {
+      "main": [
+        [
+          {
+            "node": "Start checking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Submit video task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit video task": {
+      "main": [
+        [
+          {
+            "node": "Prepare task ID row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare submit error row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare task ID row": {
+      "main": [
+        [
+          {
+            "node": "Save task ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare submit error row": {
+      "main": [
+        [
+          {
+            "node": "Save submit error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save task ID": {
+      "main": [
+        [
+          {
+            "node": "Start checking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start checking": {
+      "main": [
+        [
+          {
+            "node": "Wait before checking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait before checking": {
+      "main": [
+        [
+          {
+            "node": "Check task status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check task status": {
+      "main": [
+        [
+          {
+            "node": "Read task result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read task result": {
+      "main": [
+        [
+          {
+            "node": "Route by result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by result": {
+      "main": [
+        [
+          {
+            "node": "Download video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait before checking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare stopped row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download video": {
+      "main": [
+        [
+          {
+            "node": "Upload to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare temporary link row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Prepare finished row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare temporary link row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare finished row": {
+      "main": [
+        [
+          {
+            "node": "Write result to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare temporary link row": {
+      "main": [
+        [
+          {
+            "node": "Write result to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare stopped row": {
+      "main": [
+        [
+          {
+            "node": "Write result to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
