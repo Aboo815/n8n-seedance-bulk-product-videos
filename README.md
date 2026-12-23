@@ -20,6 +20,32 @@ A free n8n workflow template. It reads product images and prompts from Google Sh
 - **Reports problems per row.** One rejected image or failed video does not stop the others.
 - **Keeps the first test small.** It handles 3 rows per run until you change the limit.
 
+## How much does it cost?
+
+The workflow is free. You pay only for the videos you generate. Estimated prices for Seedance 2.5 on PxRouter Enterprise Direct, checked on 2026-12-23:
+
+| Resolution | Official list price | Enterprise Direct | 100 five-second videos |
+|---|---|---|---|
+| 480p | $0.104 / sec | $0.0714 / sec | $35.70 |
+| 720p | $0.231 / sec | $0.1587 / sec | $79.35 |
+| 1080p | $0.569 / sec | $0.3927 / sec | $196.35 |
+
+Estimates are for 16:9 output. The final charge follows actual usage.
+
+## FAQ
+
+**Can I use n8n to create product videos from images in bulk?**
+Yes. Put one image link and one prompt in each row of a Google Sheet. The workflow turns every row into a video and saves it to Google Drive.
+
+**Which video model does it use?**
+Seedance 2.5 by default (`doubao-seedance-2.5-tp`). Change `model` in **Set your values** to use another one.
+
+**Am I charged for failed videos?**
+No. Failed tasks are not charged on PxRouter. Completed videos are billed even if you decide not to use them.
+
+**Can I use a different API provider?**
+Yes, if it offers ModelArk-compatible task endpoints. Change `api_base_url` and `model`, and use that provider's key.
+
 ## API
 
 The workflow uses the ModelArk-compatible endpoints `POST /api/v3/contents/generations/tasks` and `GET /api/v3/contents/generations/tasks/{id}`. The default base URL is PxRouter's.

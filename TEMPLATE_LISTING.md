@@ -45,12 +45,24 @@ Edit these in **Set your values**:
 
 | Value | Default | Notes |
 |---|---|---|
-| `resolution` | `480p` | `720p` and `1080p` also work and cost more |
+| `resolution` | `480p` | Or `720p`, `1080p`. See the cost table below |
 | `ratio` | `adaptive` | Or `9:16`, `16:9`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `duration_seconds` | `5` | 4 to 30 |
 | `generate_audio` | `false` | Set to `true` for sound |
 | `max_rows_per_run` | `3` | Raise it after a successful test |
 | `max_checks` | `80` | 80 checks x 15 seconds = 20 minutes |
+
+### Cost per video
+
+Seedance 2.5 on PxRouter Enterprise Direct, image to video, checked on 2026-12-23. Official prices are BytePlus list prices.
+
+| Resolution | Official | Enterprise Direct | One 5-second video | 100 five-second videos |
+|---|---|---|---|---|
+| 480p | $0.104 / sec | $0.0714 / sec | $0.36 | $35.70 |
+| 720p | $0.231 / sec | $0.1587 / sec | $0.79 | $79.35 |
+| 1080p | $0.569 / sec | $0.3927 / sec | $1.96 | $196.35 |
+
+These are estimates for 16:9 output. The final charge follows actual usage, and the price shown at order time applies.
 
 To run it automatically, replace **Start** with a Schedule Trigger. Leave enough time between runs so that they do not overlap.
 
